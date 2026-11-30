@@ -3,36 +3,38 @@
 <head>
   <meta charset="utf-8" />
   <!-- Custom favicon -->
-  <link rel="icon" type="image/png" href="website_images/favicon_olivetree.png" />
+  <link rel="icon" type="image/svg+xml" href="website_images/favicon_plotbook.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Agricultural Plots for Sale — Sia, Nicosia, Cyprus</title>
-  <meta name="description" content="Family-owned agricultural plots for sale in Sia village, Nicosia District, Cyprus. Direct from family — no agents, no commissions." />
+  <title>Cyprus Plotbook | Land &amp; Plots for Sale in Cyprus</title>
+  <meta name="description" content="Land and plots for sale in Cyprus, offered directly by their owners. Explore property details, photographs and maps. No agents or intermediaries." />
   <meta name="robots" content="index,follow,noarchive,nosnippet,noimageindex,max-snippet:0,max-image-preview:none,max-video-preview:0" />
   <meta name="googlebot" content="index,follow,noarchive,nosnippet,noimageindex,max-snippet:0,max-image-preview:none,max-video-preview:0" />
   <meta name="bingbot" content="index,follow,noarchive,nosnippet,noimageindex" />
   <meta name="copyright" content="Copyright (c) Property owners. Automated scraping and republication prohibited." />
   <meta name="author" content="OliveStack" />
   <!-- Open Graph (WhatsApp, Facebook, LinkedIn share previews) -->
-  <meta property="og:title" content="Agricultural Plots for Sale — Sia, Nicosia, Cyprus" />
-  <meta property="og:description" content="Family-owned agricultural plots for sale in Sia, Nicosia District, Cyprus. Multiple sizes available. Direct from the family." />
+  <meta property="og:title" content="Cyprus Plotbook | Land &amp; Plots for Sale in Cyprus" />
+  <meta property="og:description" content="Explore land and plots for sale in Cyprus, offered directly by their owners. No agents or intermediaries." />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Cyprus Plotbook" />
+  <meta property="og:image:alt" content="Countryside in Cyprus" />
   <meta property="og:image" content="https://kypnicholas.github.io/SIA_website/website_images/header_long.webp" />
   <meta property="og:url" content="https://kypnicholas.github.io/SIA_website/" />
   <!-- Preconnect to CDN to reduce latency -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261130-7" />
   <!-- Schema.org structured data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Agricultural Plots for Sale — Sia, Nicosia, Cyprus",
-    "description": "Family-owned agricultural plots for sale in Sia village, Nicosia District, Cyprus.",
+    "name": "Cyprus Plotbook | Land & Plots for Sale in Cyprus",
+    "description": "Land and plots for sale in Cyprus, offered directly by their owners. No agents or intermediaries.",
     "url": "https://kypnicholas.github.io/SIA_website/",
     "inLanguage": "en",
     "publisher": {
       "@type": "Organization",
-      "name": "Property owners"
+      "name": "Cyprus Plotbook"
     },
     "creator": {
       "@type": "Organization",
@@ -48,21 +50,34 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="brand" href="index.html" aria-label="Cyprus Plotbook home"><span class="brand-name">Cyprus Plotbook</span><span class="brand-tagline">Land &amp; plots for sale</span></a>
+    <button class="site-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteNavigation">
+      <svg class="menu-stack" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg class="menu-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <div id="siteNavigation" class="site-nav-links"><a href="index.html#properties">Properties</a><a href="index.html#about">About</a><a href="index.html#contact">Contact</a></div>
+  </nav>
+
   <header class="site-header">
     <div class="header-inner">
-      <h1 class="site-title">Family-Owned Land in Sia, Ready for Its Next Chapter</h1>
-      <h2 class="site-subheader">Agricultural plots sold directly by the family.</h2>
-      <p class="site-subheader-desc">Transparent details, flexible plot sizes, and direct contact for visits.</p>
+      <p class="hero-eyebrow">Direct from owners</p>
+      <h1 class="site-title">Land &amp; plots for sale in Cyprus</h1>
+      <p class="site-subheader">Find your next plot in Cyprus.</p>
+      <p class="site-subheader-desc">Explore available properties, compare key details, and connect directly with the owners. No agents or intermediaries.</p>
+      <a class="button hero-browse" href="#properties">Browse properties <span aria-hidden="true">↓</span></a>
       <div id="heroStats" class="hero-stats"></div>
     </div>
   </header>
 
-  <main>
+  <main id="mainContent">
 
-    <div class="listings-container">
+    <div class="listings-container" id="properties">
+      <div class="section-heading"><p class="section-eyebrow">Explore the listings</p><h2>Find a property</h2><p>Compare locations, land categories, sizes and asking prices.</p></div>
       <div id="mobileSearchControls" class="mobile-search-controls" aria-label="Mobile search controls">
         <label for="mobileFilterSearch" class="visually-hidden">Search listings</label>
-        <input type="text" id="mobileFilterSearch" class="search-input mobile-search-input" placeholder="Search by title, location, notes, ID...">
+        <input type="text" id="mobileFilterSearch" class="search-input mobile-search-input" placeholder="Location, category, zone or reference...">
         <button type="button" id="mobileMoreFiltersBtn" class="mobile-more-filters-btn" aria-expanded="false" aria-controls="filters">More search options</button>
       </div>
 
@@ -113,34 +128,46 @@
         </div>
         <!-- Listings are rendered here by scripts.js -->
         <noscript>
-          <p><strong>JavaScript is disabled.</strong> Please enable JavaScript to view current listings. Contact details will be added soon.</p>
+          <p><strong>JavaScript is disabled.</strong> Please enable JavaScript to view current listings. Owner contact details are not yet published.</p>
         </noscript>
       </section>
     </div>
 
-    <section class="contact contact--cta" aria-labelledby="ctaHeading">
-      <h2 id="ctaHeading">Interested in a plot?</h2>
-      <p>Contact details are currently being updated. Please check back soon.</p>
-      <p class="contact-last-updated">Last updated: <strong id="lastUpdatedLabel">—</strong></p>
-      <div class="contact-steps" aria-label="How to buy in 3 steps">
-        <h3>How to buy in 3 steps</h3>
+    <section id="about" class="about-section" aria-labelledby="aboutHeading">
+      <div><p class="section-eyebrow">About Cyprus Plotbook</p><h2 id="aboutHeading">A clearer view of land for sale.</h2></div>
+      <div class="about-copy">
+        <p>Cyprus Plotbook showcases privately owned land and plots for sale in Cyprus. Properties are offered directly by their owners, with no agents or intermediaries.</p>
+        <p>Explore property details, photographs and maps, then shortlist the properties that interest you. Each listing brings together the available information to help you prepare your questions for the owner.</p>
+        <p>The website presents the listings; the owners handle enquiries, viewings and any sale directly.</p>
+      </div>
+    </section>
+
+    <section id="contact" class="contact contact--cta" aria-labelledby="ctaHeading">
+      <p class="section-eyebrow">Direct from owners</p>
+      <h2 id="ctaHeading">Contact the owner</h2>
+      <p>Interested in a property? Include its listing reference when requesting further information, available documents or a viewing.</p>
+      <p class="contact-availability">Owner contact details are not yet published. Enquiry options will appear in each listing when available.</p>
+      <p class="contact-last-updated">Listings file updated: <strong id="lastUpdatedLabel">—</strong></p>
+      <div class="contact-steps" aria-label="Explore a property in 3 steps">
+        <h3>Explore a property in 3 steps</h3>
         <ol>
-          <li>Shortlist plots and note any questions for a future enquiry.</li>
-          <li>Request title, planning, and map documents for your preferred plots.</li>
-          <li>Complete legal due diligence with your advisor before any agreement.</li>
+          <li>Compare properties and save your shortlist.</li>
+          <li>When contact details are available, ask the owner about the property and request supporting documents.</li>
+          <li>Confirm the details with your independent adviser before any agreement.</li>
         </ol>
       </div>
-      <p>Enquiry options will be published here once they are ready.</p>
+      <p>Properties are offered directly by their owners. No agents or intermediaries.</p>
     </section>
-    <a href="#ctaHeading" id="mobileStickyContact" class="mobile-sticky-contact button button-with-icon" aria-label="Jump to contact section">Contact us</a>
+    <a href="#contact" id="mobileStickyContact" class="mobile-sticky-contact button button-with-icon" aria-label="Read about contacting the owner">Contact the owner</a>
   </main>
 
   <!-- Modal for details -->
   <div id="modal" class="modal" role="dialog" aria-hidden="true" aria-labelledby="modalTitle">
     <div class="modal-content">
+      <p class="modal-brand">Cyprus Plotbook <span>Land &amp; plots for sale · Direct from owners</span></p>
       <div class="modal-header-row">
         <h3 id="modalTitle"></h3>
-        <button id="modalClose" class="modal-close" aria-label="Close">&times;</button>
+        <button data-html2canvas-ignore="true" id="modalClose" class="modal-close" aria-label="Close">&times;</button>
       </div>
       <div class="modal-layout">
         <div class="modal-hero-media">
@@ -148,12 +175,14 @@
         </div>
         <div class="modal-body-grid">
           <section class="modal-main-column" aria-label="Listing details summary">
+            <p class="owner-label">Offered directly by the owner</p>
             <p id="modalDesc"></p>
             <ul id="modalDetails" class="details-list"></ul>
+            <p class="listing-verification">Details are supplied for information and require independent verification. Confirm the ownership interest offered, access and permitted use before proceeding.</p>
           </section>
-          <aside class="modal-side-column" aria-label="Contact and export actions">
-            <p class="modal-side-title">Contact and export</p>
-            <div class="modal-export-row">
+          <aside class="modal-side-column" aria-label="Owner contact and property download">
+            <p class="modal-side-title">Contact the owner</p>
+            <div class="modal-export-row" data-html2canvas-ignore="true">
               <button id="downloadPdfBtn" type="button" class="button button-with-icon modal-pdf-btn" aria-label="Download listing as PDF">
                 <span class="cta-icon" aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="1em" height="1em"><path d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 306.7L246.6 265.3C234.1 252.8 213.8 252.8 201.3 265.3C188.8 277.8 188.8 298.1 201.3 310.6L297.3 406.6C309.8 419.1 330.1 419.1 342.6 406.6L438.6 310.6C451.1 298.1 451.1 277.8 438.6 265.3C426.1 252.8 405.8 252.8 393.3 265.3L352 306.7L352 96zM160 384C124.7 384 96 412.7 96 448L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 448C544 412.7 515.3 384 480 384L433.1 384L376.5 440.6C345.3 471.8 294.6 471.8 263.4 440.6L206.9 384L160 384zM464 440C477.3 440 488 450.7 488 464C488 477.3 477.3 488 464 488C450.7 488 440 477.3 440 464C440 450.7 450.7 440 464 440z"/></svg>
@@ -162,6 +191,7 @@
               </button>
             </div>
             <div id="modalActions" class="modal-actions"></div>
+            <p id="pdfStatus" role="status" data-html2canvas-ignore="true"></p>
           </aside>
         </div>
       </div>
@@ -170,10 +200,14 @@
 
   <footer class="site-footer">
     <div class="site-footer-inner">
+      <div class="footer-brand"><span>Cyprus Plotbook</span><p>Land &amp; plots for sale · Direct from owners</p></div>
       <p id="verificationFooterNote" class="footer-verification-note">Listing details are indicative and subject to legal verification.</p>
       <div class="site-footer-main">
-        <p class="footer-copyright">&copy; <span id="year"></span> Property owners.</p>
+        <p class="footer-copyright">&copy; <span id="year"></span> Cyprus Plotbook. Listing content belongs to the respective owners.</p>
         <nav class="site-footer-links" aria-label="Footer navigation">
+          <a href="#properties">Properties</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
           <a href="disclaimer.html#legal-notice">Legal notice</a>
           <a href="disclaimer.html#privacy-policy">Privacy</a>
         </nav>
@@ -182,6 +216,7 @@
     </div>
   </footer>
 
-  <script src="scripts.js"></script>
+  <script src="scripts.js?v=20261130-2"></script>
+  <script src="navigation.js?v=20261130-6"></script>
 </body>
 </html>

@@ -114,9 +114,12 @@ const modalDetails = document.getElementById('modalDetails');
 const modalActions = document.getElementById('modalActions');
 const yearEl = document.getElementById('year');
 const lastUpdatedLabelEl = document.getElementById('lastUpdatedLabel');
-const SITE_CONTACT_EMAIL = '';
-const SITE_CONTACT_PHONE = '';
-const FAVORITES_STORAGE_KEY = 'siaListingsShortlist';
+// Only publish owner-specific contacts with the owner's approval.
+function getOwnerContact(item) {
+  return { email: String(item.ownerEmail || '').trim(), phone: String(item.ownerPhone || '').trim() };
+}
+const FAVORITES_STORAGE_KEY = 'cyprusPlotbookShortlist';
+const LEGACY_FAVORITES_STORAGE_KEY = 'siaListingsShortlist';
 const SEARCH_DEBOUNCE_MS = 180;
 const PDF_HTML2CANVAS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
 const PDF_HTML2CANVAS_INTEGRITY = 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';
@@ -154,7 +157,7 @@ function clearPendingSearchApply() {
 
 function loadFavoriteListingIds() {
   try {
-    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY) ?? localStorage.getItem(LEGACY_FAVORITES_STORAGE_KEY);
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
@@ -168,6 +171,7 @@ function loadFavoriteListingIds() {
 function saveFavoriteListingIds() {
   try {
     localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(Array.from(favoriteListingIds)));
+    localStorage.removeItem(LEGACY_FAVORITES_STORAGE_KEY);
   } catch (error) {
     console.warn('Unable to save shortlist to localStorage.', error);
   }
@@ -689,13 +693,13 @@ function evaluateListingQuality(item) {
   }
 
   // Contact info
-  const emailRaw = SITE_CONTACT_EMAIL.trim();
+  const { email: emailRaw, phone } = getOwnerContact(item);
   const emailOk = emailRaw && isValidEmail(emailRaw);
-  const phoneDigits = SITE_CONTACT_PHONE.replace(/\D/g, '');
+  const phoneDigits = phone.replace(/\D/g, '');
   const phoneOk = phoneDigits.length >= 8;
   const contactIssues = [];
   if (emailRaw && !emailOk) contactIssues.push('email');
-  if (SITE_CONTACT_PHONE && !phoneOk) contactIssues.push('phone');
+  if (phone && !phoneOk) contactIssues.push('phone');
   checks.push(qualityCheck('Contact details valid (email/phone)', contactIssues.length ? 'warn' : 'pass', contactIssues.length ? `Invalid: ${contactIssues.join(', ')}` : ''));
 
   const failCount = checks.filter(x => x.status === 'fail').length;
@@ -749,14 +753,14 @@ function normalizeWhatsAppPhone(phoneRaw) {
 
 function buildEnquiryLinks(item) {
   const listingId = item.id || 'N/A';
-  const listingTitle = item.title || 'Agricultural plot';
+  const listingTitle = item.title || 'Land or plot';
   const listingLocation = item.location || 'N/A';
   const listingSize = item.size || 'N/A';
   const listingPrice = item.price ? `€${item.price}` : 'N/A';
-  const email = SITE_CONTACT_EMAIL.trim();
-  const waPhone = normalizeWhatsAppPhone(SITE_CONTACT_PHONE);
+  const { email, phone } = getOwnerContact(item);
+  const waPhone = normalizeWhatsAppPhone(phone);
 
-  const subject = `Enquiry: ${listingTitle} (${listingId})`;
+  const subject = `Cyprus Plotbook enquiry: ${listingTitle} (${listingId})`;
   const message = [
     'Hello,',
     '',
@@ -860,6 +864,9 @@ function findSearchMatchesByField(item, searchTokens) {
     ['ID', item.id],
     ['Title', item.title],
     ['Location', item.location],
+    ['District', item.district],
+    ['Category', item.category],
+    ['Planning zone', item.planningZone],
     ['Status', item.status],
     ['Area', item.size],
     ['Price', item.price ? `€${item.price}` : ''],
@@ -890,6 +897,8 @@ function findSearchMatchesByField(item, searchTokens) {
 function readFiltersFromURL() {
   const params = new URLSearchParams(window.location.search);
   if (params.has('location')) filterState.location = params.get('location');
+  if (params.has('category')) filterState.category = params.get('category');
+  if (params.has('district')) filterState.district = params.get('district');
   if (params.has('sort'))     filterState.sort     = params.get('sort');
   if (params.has('areaMin'))  filterState.areaMin  = parseFloat(params.get('areaMin'));
   if (params.has('areaMax'))  filterState.areaMax  = parseFloat(params.get('areaMax'));
@@ -912,6 +921,8 @@ function syncSearchInputValues(value) {
 function writeFiltersToURL() {
   const params = new URLSearchParams();
   if (filterState.location) params.set('location', filterState.location);
+  if (filterState.category) params.set('category', filterState.category);
+  if (filterState.district) params.set('district', filterState.district);
   if (filterState.sort)     params.set('sort',     filterState.sort);
   if (filterState.areaMin  != null) params.set('areaMin',  filterState.areaMin);
   if (filterState.areaMax  != null) params.set('areaMax',  filterState.areaMax);
@@ -920,7 +931,7 @@ function writeFiltersToURL() {
   if (filterState.search)   params.set('search',   filterState.search);
   if (filterState.shortlistOnly) params.set('shortlist', '1');
   const qs = params.toString();
-  history.replaceState(null, '', qs ? '?' + qs : window.location.pathname);
+  history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
 }
 
 function formatCurrencyCompact(value) {
@@ -946,6 +957,8 @@ function getActiveFilterDescriptors() {
 
   const locationVal = String(filterState.location || '').trim();
   if (locationVal) descriptors.push({ key: 'location', label: `Location: ${locationVal}` });
+  if (filterState.category) descriptors.push({ key: 'category', label: `Category: ${filterState.category}` });
+  if (filterState.district) descriptors.push({ key: 'district', label: `District: ${filterState.district}` });
 
   if (filterState.sort) descriptors.push({ key: 'sort', label: getSortLabel(filterState.sort) });
   if (filterState.shortlistOnly) descriptors.push({ key: 'shortlist', label: 'Shortlist only' });
@@ -972,6 +985,8 @@ function getActiveFilterDescriptors() {
 function clearFilterByKey(key) {
   if (key === 'search') filterState.search = '';
   if (key === 'location') filterState.location = '';
+  if (key === 'category') filterState.category = '';
+  if (key === 'district') filterState.district = '';
   if (key === 'sort') filterState.sort = '';
   if (key === 'shortlist') filterState.shortlistOnly = false;
   if (key === 'area') {
@@ -1243,7 +1258,9 @@ function renderFilters(data) {
   const filtersEl = document.getElementById('filters');
   if (!filtersEl) return;
   // Get unique locations
-  const locations = Array.from(new Set(data.map(item => item.location).filter(Boolean)));
+  const locations = Array.from(new Set(data.map(item => item.location).filter(Boolean))).sort();
+  const categories = Array.from(new Set(data.map(item => item.category).filter(Boolean))).sort();
+  const districts = Array.from(new Set(data.map(item => item.district).filter(Boolean))).sort();
   // Compute min/max for area and price from data
   const areaVals = data.map(item => parseArea(item.size)).filter(x => !isNaN(x));
   const priceVals = data.map(item => parsePrice(item.price)).filter(x => !isNaN(x));
@@ -1269,13 +1286,27 @@ function renderFilters(data) {
     <form id="filterForm" class="filter-form">
       <div class="search-group">
         <label for="filterSearch">Search:</label>
-        <input type="text" id="filterSearch" class="search-input" placeholder="Title, location, zone, notes, ID..." value="${escapeHtml(filterState?.search || '')}">
+        <input type="text" id="filterSearch" class="search-input" placeholder="Location, category, zone or reference..." value="${escapeHtml(filterState?.search || '')}">
       </div>
       <label>
         Location:
         <select id="filterLocation">
           <option value="">All</option>
           ${locations.map(loc => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`).join('')}
+        </select>
+      </label>
+      <label>
+        District:
+        <select id="filterDistrict">
+          <option value="">All districts</option>
+          ${districts.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('')}
+        </select>
+      </label>
+      <label>
+        Land category:
+        <select id="filterCategory">
+          <option value="">All categories</option>
+          ${categories.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('')}
         </select>
       </label>
       <div class="area-dropdown-group">
@@ -1337,6 +1368,19 @@ function renderFilters(data) {
       <button type="reset">Reset all</button>
     </form>
   `;
+  // Restore and bind category/district filters, including bookmarked values.
+  [['filterCategory', 'category'], ['filterDistrict', 'district']].forEach(([id, key]) => {
+    const select = document.getElementById(id);
+    const value = filterState[key] || '';
+    if (value && !Array.from(select.options).some(option => option.value === value)) {
+      select.add(new Option(value, value));
+    }
+    select.value = value;
+    select.addEventListener('change', () => {
+      filterState[key] = select.value;
+      applyFilters();
+    }, { signal });
+  });
   // Pre-fill dropdowns synchronously so applyFilters() on initial URL-restore reads correct values
   const _locationSelect = document.getElementById('filterLocation');
   if (_locationSelect) _locationSelect.value = filterState.location || '';
@@ -1414,6 +1458,8 @@ function applyFilters() {
   const areaMinVal = parseFloat(document.getElementById('filterAreaMinInput')?.value);
   const areaMaxVal = parseFloat(document.getElementById('filterAreaMaxInput')?.value);
   const locVal = document.getElementById('filterLocation')?.value || '';
+  const categoryVal = document.getElementById('filterCategory')?.value || '';
+  const districtVal = document.getElementById('filterDistrict')?.value || '';
   const priceMinVal = parseFloat(document.getElementById('filterPriceMinInput')?.value);
   const priceMaxVal = parseFloat(document.getElementById('filterPriceMaxInput')?.value);
   const sortVal = document.getElementById('sortSelect')?.value || '';
@@ -1439,7 +1485,9 @@ function applyFilters() {
       const shortlistOk = !shortlistOnly || isListingShortlisted(item.id);
       const searchOk = !searchTokens.length ||
         searchTokens.every(token => searchMatches.some(match => match.token === token));
-      return areaOk && priceOk && locOk && shortlistOk && searchOk;
+      return areaOk && priceOk && locOk && shortlistOk && searchOk
+        && (!categoryVal || item.category === categoryVal)
+        && (!districtVal || item.district === districtVal);
     })
     .sort((a, b) => {
       if (sortVal === 'size-asc') return a.areaNum - b.areaNum;
@@ -1466,17 +1514,17 @@ function renderHeroStats(data) {
   const total = data.length;
   const available = data.filter(x => x.status === 'Available').length;
   const pending = data.filter(x => x.status === 'Pending').length;
-  const withDeeds = data.filter(x => x.titleDeed === 'Yes' || x.titleDeed === true).length;
+  const districtCount = new Set(data.map(item => item.district).filter(Boolean)).size;
   const iconPlots = svgArea('#fff');
   const iconPin = svgLocation('#fff');
   const iconCheck = `<svg width="1em" height="1em" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle"><path d="M4 10.5l4.5 4.5 7.5-9" stroke="#6de06d" stroke-width="2.2" fill="none"/></svg>`;
   const iconClock = `<svg width="1em" height="1em" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle"><circle cx="10" cy="10" r="8" stroke="#f5c842" stroke-width="2"/><path d="M10 6v4l3 2" stroke="#f5c842" stroke-width="1.8" stroke-linecap="round"/></svg>`;
   statsEl.innerHTML = `
-    <span class="hero-stat">${iconPlots} ${total} plots listed</span>
-    <span class="hero-stat">${iconPin} Sia, Nicosia</span>
-    <span class="hero-stat">${iconCheck} ${withDeeds} with title deeds</span>
+    <span class="hero-stat">${iconPlots} ${total} properties listed</span>
+    ${districtCount ? `<span class="hero-stat">${iconPin} ${districtCount} ${districtCount === 1 ? 'district' : 'districts'}</span>` : ''}
+    <span class="hero-stat">${iconCheck} Direct from owners</span>
     <span class="hero-stat">${iconCheck} ${available} available now</span>
-    ${pending > 0 ? `<span class="hero-stat">${iconClock} ${pending} pending — enquiries welcome</span>` : ''}
+    ${pending > 0 ? `<span class="hero-stat">${iconClock} ${pending} pending</span>` : ''}
   `;
 }
 
@@ -1598,7 +1646,7 @@ function injectListingsSchema(data) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    'name': 'Agricultural Plots for Sale — Sia, Nicosia, Cyprus',
+    'name': 'Cyprus Plotbook — Land & plots for sale in Cyprus',
     'numberOfItems': data.length,
     'itemListElement': items
   };
@@ -1638,10 +1686,10 @@ function renderListings(data){
     const enquiry = buildEnquiryLinks(item);
     const quickActions = [];
     if (enquiry.mailtoHref) {
-      quickActions.push(`<a href="${escapeHtml(enquiry.mailtoHref)}" class="card-action-icon-link card-action-icon-link--email" aria-label="Send email enquiry for ${escapeHtml(item.title || 'listing')}" title="Email"><span class="cta-icon">${svgMailMini()}</span></a>`);
+      quickActions.push(`<a href="${escapeHtml(enquiry.mailtoHref)}" class="card-action-icon-link card-action-icon-link--email" aria-label="Email the owner about ${escapeHtml(item.title || 'listing')}" title="Email the owner"><span class="cta-icon">${svgMailMini()}</span></a>`);
     }
     if (enquiry.whatsappHref) {
-      quickActions.push(`<a href="${escapeHtml(enquiry.whatsappHref)}" target="_blank" rel="noopener noreferrer" class="card-action-icon-link card-action-icon-link--whatsapp" aria-label="Send WhatsApp enquiry for ${escapeHtml(item.title || 'listing')}" title="WhatsApp"><span class="cta-icon">${svgWhatsAppMini()}</span></a>`);
+      quickActions.push(`<a href="${escapeHtml(enquiry.whatsappHref)}" target="_blank" rel="noopener noreferrer" class="card-action-icon-link card-action-icon-link--whatsapp" aria-label="Message the owner about ${escapeHtml(item.title || 'listing')}" title="Message the owner on WhatsApp"><span class="cta-icon">${svgWhatsAppMini()}</span></a>`);
     }
     const card = document.createElement('article');
     card.className = 'card';
@@ -1660,7 +1708,7 @@ function renderListings(data){
       }
     }
     // Title deed short label
-    const titleDeedShort = (item.titleDeed === 'Yes' || item.titleDeed === true) ? 'Yes' : 'No';
+    const titleDeedShort = (item.titleDeed === 'Yes' || item.titleDeed === true) ? 'Yes' : (item.titleDeed === 'No' || item.titleDeed === false) ? 'No' : 'Not specified';
 
     const mapQuery = (item.latitude && item.longitude)
       ? `${item.latitude},${item.longitude}`
@@ -1674,9 +1722,12 @@ function renderListings(data){
         <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" title="Open in Google Maps" class="card-map-pill" aria-label="Open ${escapeHtml(item.title || 'listing')} in Google Maps"><span class="card-map-pill-label">Open in maps</span></a>
       </div>
       <div class="card-body">
+        <p class="owner-label">Offered directly by the owner</p>
         <div class="card-title-row">
           <h3 class="card-title">${escapeHtml(item.title)}</h3>
         </div>
+        <p class="listing-reference">Reference: ${escapeHtml(item.id)}</p>
+        <div class="card-classification"><span>${escapeHtml(item.category || 'Other land')}</span>${item.planningZone ? `<span>Zone ${escapeHtml(item.planningZone)}</span>` : ''}</div>
         <div class="card-facts">
           <span class="card-fact"><span class="attr-text">Deed: ${escapeHtml(titleDeedShort)}</span></span>
           ${unitPriceStr ? `<span class="card-fact"><span class="attr-text">Unit: ${escapeHtml(unitPriceStr)}</span></span>` : ''}
@@ -1727,32 +1778,34 @@ function renderListings(data){
 function openModal(item){
   const enquiry = buildEnquiryLinks(item);
   const contactDetails = [];
-  const email = SITE_CONTACT_EMAIL.trim();
-  const phone = SITE_CONTACT_PHONE.trim();
+  const { email, phone } = getOwnerContact(item);
   const phoneDigits = normalizeWhatsAppPhone(phone);
   if (phone) {
     contactDetails.push(`<li><span class="icon-attr" title="Telephone">${svgPhone()}</span> <a href="tel:+${escapeHtml(phoneDigits)}">${escapeHtml(phone)}</a></li>`);
   }
   if (email) {
-    contactDetails.push(`<li><span class="icon-attr" title="Email">${svgContact()}</span> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>`);
+    contactDetails.push(`<li><span class="icon-attr" title="Email the owner">${svgContact()}</span> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>`);
   }
   modalTitle.textContent = item.title;
   modalImage.alt = item.imageAlt || item.title;
   setImageSourceWithFallback(modalImage, item.image);
   modalDesc.textContent = item.description;
   modalDetails.innerHTML = `
+    <li>Reference: ${escapeHtml(item.id)}</li>
+    <li>Land category: ${escapeHtml(item.category || 'Other land')}</li>
+    <li>Recorded planning zone: ${escapeHtml(item.planningZone || 'Not specified')}</li>
     <li><span class="icon-attr" title="Area">${svgArea()}</span> ${escapeHtml(item.size)}</li>
-    <li><span class="icon-attr" title="Price">${svgPrice()}</span> ${escapeHtml(item.price)}</li>
+    <li><span class="icon-attr" title="Asking price">${svgPrice()}</span> Asking price: ${escapeHtml(Number.isFinite(parsePrice(item.price)) ? formatCurrencyCompact(parsePrice(item.price)) : (item.price || 'On request'))}</li>
     <li><span class="icon-attr" title="Location">${svgLocation()}</span> ${escapeHtml(item.location || '—')}</li>
-  <li><span class="icon-attr" title="Title Deeds">${svgTitleDeed()}</span> Title deeds available ${svgTick(item.titleDeed === 'Yes' || item.titleDeed === true)}</li>
+  <li><span class="icon-attr" title="Title Deeds">${svgTitleDeed()}</span> Title deeds (as listed): ${escapeHtml(item.titleDeed === true ? 'Yes' : item.titleDeed === false ? 'No' : item.titleDeed || 'Not specified')}</li>
     <li><span class="icon-attr" title="Notes">${svgNotes()}</span> ${escapeHtml(item.notes || '—')}</li>
     ${contactDetails.join('')}
   `;
   if (modalActions) {
     const actions = [];
-    if (enquiry.mailtoHref) actions.push(`<a href="${escapeHtml(enquiry.mailtoHref)}" class="button button-secondary button-with-icon"><span class="cta-icon">${svgMailMini()}</span>Email This Plot</a>`);
-    if (enquiry.whatsappHref) actions.push(`<a href="${escapeHtml(enquiry.whatsappHref)}" target="_blank" rel="noopener noreferrer" class="button button-whatsapp-inline button-with-icon"><span class="cta-icon">${svgWhatsAppMini()}</span>WhatsApp This Plot</a>`);
-    modalActions.innerHTML = actions.length ? actions.join('') : '<p>Contact details will be added soon.</p>';
+    if (enquiry.mailtoHref) actions.push(`<a href="${escapeHtml(enquiry.mailtoHref)}" class="button button-secondary button-with-icon"><span class="cta-icon">${svgMailMini()}</span>Email the owner</a>`);
+    if (enquiry.whatsappHref) actions.push(`<a href="${escapeHtml(enquiry.whatsappHref)}" target="_blank" rel="noopener noreferrer" class="button button-whatsapp-inline button-with-icon"><span class="cta-icon">${svgWhatsAppMini()}</span>Message the owner</a>`);
+    modalActions.innerHTML = actions.length ? actions.join('') : '<p>Owner contact details are not yet published for this property. Please check back for direct enquiry options.</p>';
   }
 
   // Attach PDF export event listener and lazy-load dependencies only when needed.
@@ -1767,8 +1820,10 @@ function openModal(item){
 
   if (pdfBtn) {
     setPdfButtonState('Download PDF', false);
+    document.getElementById('pdfStatus').textContent = '';
     pdfBtn.onclick = async function() {
       setPdfButtonState('Preparing PDF...', true);
+      document.getElementById('pdfStatus').textContent = '';
       const modalContent = document.querySelector('.modal-content');
       if (!modalContent) {
         setPdfButtonState('Download PDF', false);
@@ -1793,9 +1848,11 @@ function openModal(item){
           imgHeight = pageHeight;
         }
         pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save((modalTitle.textContent || 'listing') + '.pdf');
+        pdf.setProperties({ title: `Cyprus Plotbook — ${item.title}`, subject: 'Owner-listed land in Cyprus', creator: 'Cyprus Plotbook' });
+        pdf.save('Cyprus-Plotbook-' + String(item.id).replace(/[^a-z0-9_-]/gi, '-') + '.pdf');
       } catch (err) {
         console.error('PDF export failed', err);
+        document.getElementById('pdfStatus').textContent = 'The PDF could not be prepared. Please try again.';
       } finally {
         setPdfButtonState('Download PDF', false);
       }

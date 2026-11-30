@@ -54,7 +54,9 @@ jobs:
           fi
           # Pretty-print and sort keys for stable diffs
           # Strip private contact details before publishing the listings feed.
-          jq -S 'map(del(.contactEmail, .contactPhone))' /tmp/sheet.json > listings.json
+          # Keep reviewed public copy when the spreadsheet refreshes factual fields.
+          # Public owner contacts require separate, explicit publication.
+          jq -S --slurpfile editorial listing-editorial.json             'map(del(.contactEmail, .contactPhone, .ownerEmail, .ownerPhone) | . + ($editorial[0][.id] // {}))'             /tmp/sheet.json > listings.json
 
       - name: Show diff (for logs)
         run: |

@@ -1,4 +1,4 @@
-# robots.txt policy for SIA website data protection
+# robots.txt policy for Cyprus Plotbook data protection
 # Access to listing data and media for scraping, training, or republication is prohibited.
 
 User-agent: *

@@ -1,0 +1,10 @@
+{
+  "name": "cyprus-plotbook",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/listings.test.mjs"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.12"
+  }
+}
