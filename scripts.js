@@ -1777,35 +1777,33 @@ function renderListings(data){
 
 function openModal(item){
   const enquiry = buildEnquiryLinks(item);
-  const contactDetails = [];
   const { email, phone } = getOwnerContact(item);
-  const phoneDigits = normalizeWhatsAppPhone(phone);
-  if (phone) {
-    contactDetails.push(`<li><span class="icon-attr" title="Telephone">${svgPhone()}</span> <a href="tel:+${escapeHtml(phoneDigits)}">${escapeHtml(phone)}</a></li>`);
-  }
-  if (email) {
-    contactDetails.push(`<li><span class="icon-attr" title="Email the owner">${svgContact()}</span> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>`);
-  }
+  const contactDetails = [];
+  if (phone) contactDetails.push(`<li><a href="tel:+${escapeHtml(normalizeWhatsAppPhone(phone))}">${escapeHtml(phone)}</a></li>`);
+  if (email) contactDetails.push(`<li><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></li>`);
+  document.getElementById('modalContacts').innerHTML = contactDetails.join('');
   modalTitle.textContent = item.title;
   modalImage.alt = item.imageAlt || item.title;
   setImageSourceWithFallback(modalImage, item.image);
   modalDesc.textContent = item.description;
+  document.getElementById('modalMore').open = false;
+  document.getElementById('modalNotes').textContent = item.notes || '';
+  document.getElementById('modalLocation').textContent = item.location || 'Location not specified';
+  document.getElementById('modalHighlights').innerHTML = `
+    <div><dt>Asking price</dt><dd>${escapeHtml(Number.isFinite(parsePrice(item.price)) ? formatCurrencyCompact(parsePrice(item.price)) : (item.price || 'On request'))}</dd></div>
+    <div><dt>Land area</dt><dd>${escapeHtml(item.size || 'Not specified')}</dd></div>
+  `;
   modalDetails.innerHTML = `
-    <li>Reference: ${escapeHtml(item.id)}</li>
-    <li>Land category: ${escapeHtml(item.category || 'Other land')}</li>
-    <li>Recorded planning zone: ${escapeHtml(item.planningZone || 'Not specified')}</li>
-    <li><span class="icon-attr" title="Area">${svgArea()}</span> ${escapeHtml(item.size)}</li>
-    <li><span class="icon-attr" title="Asking price">${svgPrice()}</span> Asking price: ${escapeHtml(Number.isFinite(parsePrice(item.price)) ? formatCurrencyCompact(parsePrice(item.price)) : (item.price || 'On request'))}</li>
-    <li><span class="icon-attr" title="Location">${svgLocation()}</span> ${escapeHtml(item.location || '—')}</li>
-  <li><span class="icon-attr" title="Title Deeds">${svgTitleDeed()}</span> Title deeds (as listed): ${escapeHtml(item.titleDeed === true ? 'Yes' : item.titleDeed === false ? 'No' : item.titleDeed || 'Not specified')}</li>
-    <li><span class="icon-attr" title="Notes">${svgNotes()}</span> ${escapeHtml(item.notes || '—')}</li>
-    ${contactDetails.join('')}
+    <li><span>Recorded zone</span><strong>${escapeHtml(item.planningZone || 'Not specified')}</strong></li>
+    <li><span>Reference</span><strong>${escapeHtml(item.id)}</strong></li>
+    <li><span>Category</span><strong>${escapeHtml(item.category || 'Other land')}</strong></li>
+    <li><span>Title deeds (as listed)</span><strong>${escapeHtml(item.titleDeed === true ? 'Yes' : item.titleDeed === false ? 'No' : item.titleDeed || 'Not specified')}</strong></li>
   `;
   if (modalActions) {
     const actions = [];
     if (enquiry.mailtoHref) actions.push(`<a href="${escapeHtml(enquiry.mailtoHref)}" class="button button-secondary button-with-icon"><span class="cta-icon">${svgMailMini()}</span>Email the owner</a>`);
     if (enquiry.whatsappHref) actions.push(`<a href="${escapeHtml(enquiry.whatsappHref)}" target="_blank" rel="noopener noreferrer" class="button button-whatsapp-inline button-with-icon"><span class="cta-icon">${svgWhatsAppMini()}</span>Message the owner</a>`);
-    modalActions.innerHTML = actions.length ? actions.join('') : '<p>Owner contact details are not yet published for this property. Please check back for direct enquiry options.</p>';
+    modalActions.innerHTML = actions.length ? actions.join('') : '<p>Owner contact details are not yet published.</p>';
   }
 
   // Attach PDF export event listener and lazy-load dependencies only when needed.
@@ -1832,7 +1830,15 @@ function openModal(item){
 
       try {
         await ensurePdfLibrariesLoaded();
-        const canvas = await window.html2canvas(modalContent, { scale: 2, useCORS: true });
+        // Expand only the export clone so the PDF always includes all details.
+        const canvas = await window.html2canvas(modalContent, {
+          scale: 2, useCORS: true, windowWidth: 1000,
+          onclone: (doc) => {
+            const content = doc.querySelector('.modal-content');
+            content.classList.add('modal-print');
+            doc.getElementById('modalMore').open = true;
+          }
+        });
         const imgData = canvas.toDataURL('image/png');
         const pdf = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait' });
         const pageWidth = pdf.internal.pageSize.getWidth();
@@ -1860,6 +1866,8 @@ function openModal(item){
   }
 
   modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('listing-modal-open');
+  modal.querySelector('.modal-layout').scrollTop = 0;
 
   // Save the element that triggered the modal so we can restore focus on close
   modalTriggerEl = document.activeElement;
@@ -1867,13 +1875,13 @@ function openModal(item){
   // Full WCAG focus trap: Tab/Shift+Tab cycle stays inside the modal
   if (focusTrapAbortController) focusTrapAbortController.abort();
   focusTrapAbortController = new AbortController();
-  const focusableEls = Array.from(modal.querySelectorAll(
-    'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])'
-  ));
-  const firstFocusable = focusableEls[0];
-  const lastFocusable  = focusableEls[focusableEls.length - 1];
   modal.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') return;
+    const focusableEls = Array.from(modal.querySelectorAll(
+      'a[href], button:not([disabled]), summary, input, textarea, select, [tabindex]:not([tabindex="-1"])'
+    )).filter(el => el.getClientRects().length > 0);
+    const firstFocusable = focusableEls[0];
+    const lastFocusable = focusableEls[focusableEls.length - 1];
     if (e.shiftKey) {
       if (document.activeElement === firstFocusable) { e.preventDefault(); lastFocusable.focus(); }
     } else {
@@ -1886,6 +1894,7 @@ function openModal(item){
 
 function closeModal(){
   modal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('listing-modal-open');
   // Abort the focus trap and return focus to the element that opened the modal
   if (focusTrapAbortController) { focusTrapAbortController.abort(); focusTrapAbortController = null; }
   if (modalTriggerEl) { modalTriggerEl.focus(); modalTriggerEl = null; }

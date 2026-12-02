@@ -162,11 +162,13 @@
   </main>
 
   <!-- Modal for details -->
-  <div id="modal" class="modal" role="dialog" aria-hidden="true" aria-labelledby="modalTitle">
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle">
     <div class="modal-content">
-      <p class="modal-brand">Cyprus Plotbook <span>Land &amp; plots for sale · Direct from owners</span></p>
       <div class="modal-header-row">
-        <h3 id="modalTitle"></h3>
+        <div>
+          <p class="modal-brand">Cyprus Plotbook <span>Direct from owners</span></p>
+          <h3 id="modalTitle"></h3>
+        </div>
         <button data-html2canvas-ignore="true" id="modalClose" class="modal-close" aria-label="Close">&times;</button>
       </div>
       <div class="modal-layout">
@@ -175,26 +177,32 @@
         </div>
         <div class="modal-body-grid">
           <section class="modal-main-column" aria-label="Listing details summary">
-            <p class="owner-label">Offered directly by the owner</p>
-            <p id="modalDesc"></p>
+            <p id="modalLocation" class="modal-location"></p>
+            <dl id="modalHighlights" class="modal-highlights"></dl>
             <ul id="modalDetails" class="details-list"></ul>
-            <p class="listing-verification">Details are supplied for information and require independent verification. Confirm the ownership interest offered, access and permitted use before proceeding.</p>
+            <details id="modalMore" class="modal-more">
+              <summary>More property details</summary>
+              <p id="modalDesc"></p>
+              <p id="modalNotes"></p>
+              <ul id="modalContacts" class="details-list"></ul>
+              <p class="listing-verification">Details are supplied for information and require independent verification. Confirm the ownership interest offered, access and permitted use before proceeding.</p>
+            </details>
+            <p class="modal-verification-note">Listing details require independent verification.</p>
           </section>
-          <aside class="modal-side-column" aria-label="Owner contact and property download">
-            <p class="modal-side-title">Contact the owner</p>
-            <div class="modal-export-row" data-html2canvas-ignore="true">
-              <button id="downloadPdfBtn" type="button" class="button button-with-icon modal-pdf-btn" aria-label="Download listing as PDF">
-                <span class="cta-icon" aria-hidden="true">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="1em" height="1em"><path d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 306.7L246.6 265.3C234.1 252.8 213.8 252.8 201.3 265.3C188.8 277.8 188.8 298.1 201.3 310.6L297.3 406.6C309.8 419.1 330.1 419.1 342.6 406.6L438.6 310.6C451.1 298.1 451.1 277.8 438.6 265.3C426.1 252.8 405.8 252.8 393.3 265.3L352 306.7L352 96zM160 384C124.7 384 96 412.7 96 448L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 448C544 412.7 515.3 384 480 384L433.1 384L376.5 440.6C345.3 471.8 294.6 471.8 263.4 440.6L206.9 384L160 384zM464 440C477.3 440 488 450.7 488 464C488 477.3 477.3 488 464 488C450.7 488 440 477.3 440 464C440 450.7 450.7 440 464 440z"/></svg>
-                </span>
-                <span class="modal-pdf-btn-label">Download PDF</span>
-              </button>
-            </div>
-            <div id="modalActions" class="modal-actions"></div>
-            <p id="pdfStatus" role="status" data-html2canvas-ignore="true"></p>
-          </aside>
         </div>
       </div>
+      <footer class="modal-side-column" aria-label="Owner contact and property download">
+        <div id="modalActions" class="modal-actions"></div>
+        <div class="modal-export-row" data-html2canvas-ignore="true">
+          <button id="downloadPdfBtn" type="button" class="button button-with-icon modal-pdf-btn" aria-label="Download listing as PDF">
+            <span class="cta-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="1em" height="1em"><path d="M352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 306.7L246.6 265.3C234.1 252.8 213.8 252.8 201.3 265.3C188.8 277.8 188.8 298.1 201.3 310.6L297.3 406.6C309.8 419.1 330.1 419.1 342.6 406.6L438.6 310.6C451.1 298.1 451.1 277.8 438.6 265.3C426.1 252.8 405.8 252.8 393.3 265.3L352 306.7L352 96zM160 384C124.7 384 96 412.7 96 448L96 480C96 515.3 124.7 544 160 544L480 544C515.3 544 544 515.3 544 480L544 448C544 412.7 515.3 384 480 384L433.1 384L376.5 440.6C345.3 471.8 294.6 471.8 263.4 440.6L206.9 384L160 384zM464 440C477.3 440 488 450.7 488 464C488 477.3 477.3 488 464 488C450.7 488 440 477.3 440 464C440 450.7 450.7 440 464 440z"/></svg>
+            </span>
+            <span class="modal-pdf-btn-label">Download PDF</span>
+          </button>
+        </div>
+        <p id="pdfStatus" role="status" data-html2canvas-ignore="true"></p>
+      </footer>
     </div>
   </div>
 
