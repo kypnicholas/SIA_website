@@ -1774,27 +1774,32 @@ body.listing-modal-open { overflow: hidden; }
   overflow: hidden;
   box-sizing: border-box;
 }
-.modal-header-row { flex: 0 0 auto; align-items: flex-start; margin-bottom: 14px; }
+.modal-header-row { flex: 0 0 auto; align-items: flex-start; margin-bottom: 14px; padding-right: 44px; }
 .modal-header-row > div { min-width: 0; }
 .modal-header-row h3 { font-size: clamp(1.05rem, 2.5vw, 1.4rem); line-height: 1.3; overflow-wrap: anywhere; }
 .modal-close{
+  position:absolute;
+  top:8px;
+  right:8px;
+  display:grid;
+  place-items:center;
+  appearance:none;
   border:none;
-  background:transparent;
-  font-size:22px;
+  background:#f0f3ed;
   cursor:pointer;
   padding:0;
   width:44px;
   height:44px;
   border-radius:50%;
-  line-height:1;
+  line-height:0;
   color:#555;
-  margin-left:4px;
-  flex-shrink:0;
 }
+.modal-close svg { display:block; pointer-events:none; }
 .modal-close:hover{
   color:#000;
-  background:#f0f3ed;
+  background:#e3e8df;
 }
+.modal-close:focus-visible { outline:3px solid #8a6d35; outline-offset:2px; }
 .modal-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
