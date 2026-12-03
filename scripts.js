@@ -1809,6 +1809,7 @@ function openModal(item){
   // Attach PDF export event listener and lazy-load dependencies only when needed.
   const pdfBtn = document.getElementById('downloadPdfBtn');
   const pdfBtnLabel = pdfBtn ? pdfBtn.querySelector('.modal-pdf-btn-label') : null;
+  const pdfReadyLabel = 'Download property PDF';
   const setPdfButtonState = (label, isBusy) => {
     if (!pdfBtn) return;
     if (pdfBtnLabel) pdfBtnLabel.textContent = label;
@@ -1817,14 +1818,14 @@ function openModal(item){
   };
 
   if (pdfBtn) {
-    setPdfButtonState('Download PDF', false);
+    setPdfButtonState(pdfReadyLabel, false);
     document.getElementById('pdfStatus').textContent = '';
     pdfBtn.onclick = async function() {
       setPdfButtonState('Preparing PDF...', true);
       document.getElementById('pdfStatus').textContent = '';
       const modalContent = document.querySelector('.modal-content');
       if (!modalContent) {
-        setPdfButtonState('Download PDF', false);
+        setPdfButtonState(pdfReadyLabel, false);
         return;
       }
 
@@ -1860,7 +1861,7 @@ function openModal(item){
         console.error('PDF export failed', err);
         document.getElementById('pdfStatus').textContent = 'The PDF could not be prepared. Please try again.';
       } finally {
-        setPdfButtonState('Download PDF', false);
+        setPdfButtonState(pdfReadyLabel, false);
       }
     };
   }

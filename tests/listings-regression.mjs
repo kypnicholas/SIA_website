@@ -96,6 +96,30 @@ export async function runListingsRegression(domlib, siteRoot) {
   shortlist.dispatchEvent(new domlib.Event('change'));
   change('sortSelect', 'price-asc');
   assert.equal(cards()[0].querySelector('[data-id]').getAttribute('data-id'), 'plot-008');
+  cards()[0].querySelector('[data-id]').click();
+  const pdfBtn = document.getElementById('downloadPdfBtn');
+  let finishCapture;
+  let savedPdf;
+  window.html2canvas = () => new Promise(resolve => { finishCapture = resolve; });
+  window.jspdf = { jsPDF: class {
+    internal = { pageSize: { getWidth: () => 600, getHeight: () => 800 } };
+    addImage() {}
+    setProperties() {}
+    save(filename) { savedPdf = filename; }
+  } };
+  assert.equal(pdfBtn.textContent.trim(), 'Download property PDF');
+  pdfBtn.click();
+  assert.equal(pdfBtn.textContent.trim(), 'Preparing PDF...');
+  assert.equal(pdfBtn.disabled, true);
+  assert.equal(pdfBtn.getAttribute('aria-busy'), 'true');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  finishCapture({ width: 100, height: 100, toDataURL: () => 'data:image/png;base64,' });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(savedPdf, 'Cyprus-Plotbook-plot-008.pdf');
+  assert.equal(pdfBtn.textContent.trim(), 'Download property PDF');
+  assert.equal(pdfBtn.disabled, false);
+  assert.equal(pdfBtn.getAttribute('aria-busy'), 'false');
+  document.getElementById('modalClose').click();
   for (const card of cards()) {
     card.querySelector('[data-id]').click();
     assert.equal(document.getElementById('modal').getAttribute('aria-hidden'), 'false');
