@@ -1847,23 +1847,23 @@ body.listing-modal-open { overflow: hidden; }
   justify-content: center;
   gap:10px;
   padding:7px 16px 7px 9px;
-  border:1px solid #2f4d36;
-  border-radius:14px 6px 14px 6px;
-  background:#2f4d36;
-  color:#fff;
+  border:1px solid #8da78f;
+  border-radius:10px;
+  background:transparent;
+  color:#294934;
   font-family:inherit;
   font-size:.875rem;
   font-weight:650;
-  box-shadow:0 3px 0 #203b28;
-  transition:background .18s ease, box-shadow .18s ease, transform .18s ease;
+  box-shadow:none;
+  transition:background .18s ease, border-color .18s ease;
 }
 
 .modal-pdf-btn .cta-icon {
   width:30px;
   height:30px;
   flex:none;
-  border-radius:9px 4px 9px 4px;
-  background:rgba(255,255,255,.14);
+  border-radius:50%;
+  background:rgba(47,77,54,.08);
 }
 
 .modal-pdf-btn .cta-icon svg {
@@ -1872,9 +1872,8 @@ body.listing-modal-open { overflow: hidden; }
 }
 
 .modal-side-column .modal-pdf-btn:hover:not(:disabled) {
-  background:#203b28;
-  box-shadow:0 4px 0 #172b1d;
-  transform:translateY(-1px);
+  background:rgba(47,77,54,.08);
+  border-color:#2f4d36;
 }
 
 .modal-side-column .modal-pdf-btn:focus-visible {
@@ -1883,15 +1882,14 @@ body.listing-modal-open { overflow: hidden; }
 }
 
 .modal-side-column .modal-pdf-btn:disabled {
-  background:#4f6b55;
-  border-color:#4f6b55;
-  box-shadow:none;
+  background:transparent;
+  border-color:#c3d0c3;
+  color:#637567;
   cursor:progress;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .modal-side-column .modal-pdf-btn { transition:none; }
-  .modal-side-column .modal-pdf-btn:hover:not(:disabled) { transform:none; }
 }
 
 #modalImage {
