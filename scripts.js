@@ -1707,8 +1707,13 @@ function renderListings(data){
         unitPriceStr = unit >= 10 ? `${Math.round(unit)} €/m²` : `${unit.toFixed(2)} €/m²`;
       }
     }
-    // Title deed short label
-    const titleDeedShort = (item.titleDeed === 'Yes' || item.titleDeed === true) ? 'Yes' : (item.titleDeed === 'No' || item.titleDeed === false) ? 'No' : 'Not specified';
+    const category = String(item.category || '').trim();
+    const status = String(item.status || '').trim();
+    const cardMetadata = [
+      category && category.toLowerCase() !== 'other land' ? category : '',
+      item.planningZone ? `Zone ${item.planningZone}` : '',
+      unitPriceStr ? `Approx. ${unitPriceStr}` : ''
+    ].filter(Boolean);
 
     const mapQuery = (item.latitude && item.longitude)
       ? `${item.latitude},${item.longitude}`
@@ -1716,30 +1721,21 @@ function renderListings(data){
     const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery || 'Cyprus')}`;
 
     card.innerHTML = `
-      <div class="card-status-sticker card-status-sticker--${escapeHtml((item.status || '').toLowerCase())}">${escapeHtml(item.status || '')}</div>
+      ${status && status.toLowerCase() !== 'available' ? `<div class="card-status-sticker card-status-sticker--${escapeHtml(status.toLowerCase())}">${escapeHtml(status)}</div>` : ''}
       <div class="card-image-wrap">
         <img src="" alt="${escapeHtml(item.imageAlt || item.title)}" loading="lazy" width="800" height="600" />
         <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" title="Open in Google Maps" class="card-map-pill" aria-label="Open ${escapeHtml(item.title || 'listing')} in Google Maps"><span class="card-map-pill-label">Open in maps</span></a>
       </div>
       <div class="card-body">
-        <p class="owner-label">Offered directly by the owner</p>
         <div class="card-title-row">
           <h3 class="card-title">${escapeHtml(item.title)}</h3>
         </div>
-        <p class="listing-reference">Reference: ${escapeHtml(item.id)}</p>
-        <div class="card-classification"><span>${escapeHtml(item.category || 'Other land')}</span>${item.planningZone ? `<span>Zone ${escapeHtml(item.planningZone)}</span>` : ''}</div>
+        ${item.location ? `<p class="card-location">${escapeHtml(item.location)}</p>` : ''}
         <dl class="card-highlights">
           <div><dt>Asking price</dt><dd>${escapeHtml(formattedPrice)}</dd></div>
           <div><dt>Land area</dt><dd>${escapeHtml(item.size == null || item.size === '' ? 'Not specified' : item.size)}</dd></div>
         </dl>
-        <div class="card-facts">
-          <span class="card-fact"><span class="attr-text">Deed: ${escapeHtml(titleDeedShort)}</span></span>
-          ${unitPriceStr ? `<span class="card-fact"><span class="attr-text">Unit: ${escapeHtml(unitPriceStr)}</span></span>` : ''}
-        </div>
-        <div class="card-location">
-          <span class="card-attr"><span class="icon-attr">${svgLocation()}</span><span class="attr-text">${escapeHtml(item.location)}</span></span>
-        </div>
-        <div class="card-desc">${escapeHtml(item.shortDescription)}</div>
+        ${cardMetadata.length ? `<p class="card-metadata">${cardMetadata.map(escapeHtml).join(' · ')}</p>` : ''}
         <div class="card-actions">
           <div class="card-primary-actions">
             <button class="button" data-id="${escapeHtml(item.id)}">View details</button>
