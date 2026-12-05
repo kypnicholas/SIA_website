@@ -1728,11 +1728,13 @@ function renderListings(data){
         </div>
         <p class="listing-reference">Reference: ${escapeHtml(item.id)}</p>
         <div class="card-classification"><span>${escapeHtml(item.category || 'Other land')}</span>${item.planningZone ? `<span>Zone ${escapeHtml(item.planningZone)}</span>` : ''}</div>
+        <dl class="card-highlights">
+          <div><dt>Asking price</dt><dd>${escapeHtml(formattedPrice)}</dd></div>
+          <div><dt>Land area</dt><dd>${escapeHtml(item.size == null || item.size === '' ? 'Not specified' : item.size)}</dd></div>
+        </dl>
         <div class="card-facts">
           <span class="card-fact"><span class="attr-text">Deed: ${escapeHtml(titleDeedShort)}</span></span>
           ${unitPriceStr ? `<span class="card-fact"><span class="attr-text">Unit: ${escapeHtml(unitPriceStr)}</span></span>` : ''}
-          <span class="card-attr"><span class="icon-attr">${svgArea()}</span><span class="attr-text">${escapeHtml(item.size)}</span></span>
-          <span class="card-attr"><span class="attr-text">${escapeHtml(formattedPrice)}</span></span>
         </div>
         <div class="card-location">
           <span class="card-attr"><span class="icon-attr">${svgLocation()}</span><span class="attr-text">${escapeHtml(item.location)}</span></span>

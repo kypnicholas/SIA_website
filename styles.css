@@ -1021,11 +1021,30 @@ body{
   display: inline-block;
   margin: 0 0 8px 0;
 }
-/* Compact chips shown under the title with key decision facts (zone, deed, €/m²) */
+.card-highlights {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:8px;
+  margin:0 0 10px;
+  padding:10px;
+  background:#f1f6ef;
+  border-radius:8px;
+}
+.card-highlights div { min-width:0; }
+.card-highlights dt { color:#596a58; font-size:.72rem; }
+.card-highlights dd {
+  margin:3px 0 0;
+  color:#293f2b;
+  font-size:1.1rem;
+  font-weight:700;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+
 .card-facts {
   display: flex;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 0;
   flex-wrap: wrap; /* wraps to 2 lines on smaller cards */
   align-items: center;
   overflow: visible; /* no clipping, no horizontal scroll */
@@ -1046,12 +1065,12 @@ body{
   min-width: 0;
   white-space: nowrap;
 }
-.card-facts .card-fact,
-.card-facts .card-attr {
-  background: #edf7ef;
-  border-color: #cfe3d3;
-  color: #1f5f2f;
-  font-weight: 600;
+.card-facts .card-fact {
+  background: #f7f8f6;
+  border-color: #e1e6df;
+  color: #526052;
+  font-size: .75rem;
+  font-weight: 500;
 }
 .card-fact--muted {
   color: var(--muted);

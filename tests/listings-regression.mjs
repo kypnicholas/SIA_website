@@ -134,6 +134,19 @@ export async function runListingsRegression(domlib, siteRoot) {
   assert.equal(document.getElementById('mobileMoreFiltersBtn').getAttribute('aria-expanded'), 'true');
   document.getElementById('mobileFiltersCloseBtn').click();
   assert.equal(document.getElementById('mobileMoreFiltersBtn').getAttribute('aria-expanded'), 'false');
+  const listingCount = cards().length;
+  vm.runInContext('renderListings([{ id: "priced", title: "Test", price: "112970", size: "10703 m²", titleDeed: "Yes" }, { id: "missing", title: "Test", price: "", size: "" }, { id: "zero", title: "Test", price: "100", size: 0 }])', context);
+  const pricedCard = cards()[0];
+  assert.deepEqual(Array.from(pricedCard.querySelectorAll('.card-highlights dt'), el => el.textContent), ['Asking price', 'Land area']);
+  assert.deepEqual(Array.from(pricedCard.querySelectorAll('.card-highlights dd'), el => el.textContent), ['€112,970', '10703 m²']);
+  assert.ok(pricedCard.querySelector('.card-facts').textContent.includes('Deed: Yes'));
+  assert.ok(pricedCard.querySelector('.card-facts').textContent.includes('Unit: 11 €/m²'));
+  const missingCard = cards()[1];
+  assert.deepEqual(Array.from(missingCard.querySelectorAll('.card-highlights dd'), el => el.textContent), ['—', 'Not specified']);
+  assert.ok(missingCard.querySelector('.card-facts').textContent.includes('Deed: Not specified'));
+  assert.ok(!missingCard.querySelector('.card-facts').textContent.includes('Unit:'));
+  assert.equal(cards()[2].querySelectorAll('.card-highlights dd')[1].textContent, '0');
+  assert.ok(!cards()[2].querySelector('.card-facts').textContent.includes('Unit:'));
   assert.deepEqual(errors, []);
-  return { listings: cards().length, checks: ['Initial load without contacts', 'Structured data', 'Category and district filters', 'Reference search', 'Shortlist storage and filtering', 'Price sorting', 'All listing dialogs', 'Mobile filter toggle'] };
+  return { listings: listingCount, checks: ['Initial load without contacts', 'Structured data', 'Category and district filters', 'Reference search', 'Shortlist storage and filtering', 'Price sorting', 'All listing dialogs', 'Mobile filter toggle', 'Card price and area highlights'] };
 }
