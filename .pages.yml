@@ -1,0 +1,96 @@
+# Pilot configuration for experiment/pages-cms.
+media:
+  input: listing_images
+  # A relative URL works under the GitHub Pages project path.
+  output: listing_images
+  extensions: [webp, jpg, jpeg, png]
+
+content:
+  - name: listings
+    label: Listings
+    type: file
+    path: listings.json
+    operations: false
+    list:
+      collapsible:
+        collapsed: true
+        summary: '{title} ({id})'
+    fields:
+      - name: title
+        label: Listing title
+        type: string
+        required: true
+      - name: id
+        label: Listing reference
+        type: string
+        required: true
+        description: Use an unused reference for new listings. Keep existing references to preserve saved shortlists.
+        pattern:
+          regex: '^plot-[0-9]+$'
+          message: Enter plot- followed by the reference number.
+      - name: status
+        label: Availability
+        type: select
+        required: true
+        options:
+          values: [Available, Pending, Sold]
+      - name: price
+        label: Asking price (€)
+        type: string
+        required: true
+        pattern:
+          regex: '^[1-9][0-9]*$'
+          message: Enter a whole euro amount using digits only.
+      - name: size
+        label: Land area
+        type: string
+        required: true
+        pattern:
+          regex: '^[1-9][0-9]*(\.[0-9]+)? m²$'
+          message: Enter the area with its unit, for example 1200 m².
+      - name: location
+        label: Location
+        type: string
+        required: true
+      - name: district
+        label: District
+        type: string
+      - name: category
+        label: Land category
+        type: string
+      - name: planningZone
+        label: Planning zone
+        type: string
+      - name: titleDeed
+        label: Title deeds
+        type: select
+        options:
+          values: ['Yes', 'No']
+      - name: image
+        label: Listing photo
+        type: image
+        required: true
+      - name: imageAlt
+        label: Photo alt text
+        type: string
+      - name: shortDescription
+        label: Short description
+        type: text
+      - name: description
+        label: Full description
+        type: text
+      - name: notes
+        label: Public notes
+        type: text
+      - name: latitude
+        label: Latitude
+        type: number
+        options:
+          min: -90
+          max: 90
+      - name: longitude
+        label: Longitude
+        type: number
+        options:
+          min: -180
+          max: 180
