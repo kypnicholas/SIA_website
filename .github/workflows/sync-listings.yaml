@@ -13,6 +13,8 @@ permissions:
 
 jobs:
   sync:
+    # Keep manual runs from overwriting the CMS trial's listing data.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
