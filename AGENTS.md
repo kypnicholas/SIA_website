@@ -9,7 +9,8 @@ This repository is explicitly opted into the AI Knowledge Hub. These instruction
 
 ## Project rules
 - **Public repository:** only public-safe architectural and technical information may be committed. Never expose property-owner identities, private contact information, spreadsheet URLs, unpublished data or credentials.
-- The website reads public `listings.json` in the browser. Do not undo the workflow's removal of `contactEmail` and `contactPhone` during sync.
+- The website reads public `listings.json` in the browser. Pages CMS edits it directly; never put private owner/contact information or unapproved listings in it, its notes, descriptions, images, or Git history. CMS saves do not run the legacy sync's contact-field filter.
+- The legacy Google Sheets sync workflow remains in the repository but is disabled in GitHub. Do not re-enable it without an explicit migration decision: it can overwrite CMS edits on `main`.
 - Preserve root `_config.yml` Jekyll exclusions for `AGENTS.md`, `PROJECT_MEMORY.md`, and other repository-only files. Check the Pages build/artifact before concluding they are not published.
 - Keep the current HTML/CSS/JS and listing JSON format stable; never invent legal or property data.
 

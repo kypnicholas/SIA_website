@@ -1,6 +1,6 @@
 # Project Memory — SIA_website
 
-> Assessed 2026-11-09 against repository `main` commit `860f2eb0249b8db3e4f380044ce2933d178df6e8`. This document describes verified source-controlled behavior, not a guarantee about external service settings or live deployment. When in doubt, inspect current code and deployment configuration.
+> Updated 2026-12-14 for the Pages CMS migration merged in `30077fc3673ebd6c504a4adae7435a3c657e8cc4`. External service settings may change; verify them and current source when needed.
 
 ## Purpose and audience
 
@@ -12,16 +12,17 @@ A public, static property-listings website for Cyprus plots, designed to display
 - Public listing feed: [`listings.json`](listings.json), consumed by browser JavaScript. Listing image assets live in `listing_images/`; branding/site images are in `website_images/`.
 - Informational and legal presentation is in [`disclaimer.html`](disclaimer.html); do not treat its content as legal advice.
 - Favorites/shortlisting use browser local storage. The frontend uses browser-side PDF libraries for exporting printable listings (see `scripts.js`).
-- No frontend bundler or automated application test suite was identified.
+- The Node test script runs `tests/listings.test.mjs` using the `linkedom` development dependency. Browser layout, image loading and actual PDF rendering still need browser checks.
 
 ## Data refresh
 
-- [`.github/workflows/sync-listings.yaml`](.github/workflows/sync-listings.yaml) runs on a daily UTC schedule or manual dispatch, obtains a JSON feed from a repository secret, validates an array, deletes private contact fields `contactEmail` and `contactPhone`, and commits changed public `listings.json`.
-- The remote data source address and any sensitive spreadsheet details are **not** recorded here. Changes to data structure must preserve existing site rendering and privacy filtering.
+- Pages CMS uses [`.pages.yml`](.pages.yml) to edit the top-level array in `listings.json` and manage `listing_images/`. A save commits to the selected GitHub branch; on `main`, GitHub Pages builds and publishes the change. The user confirmed a CMS edit reached the live site.
+- [`.github/workflows/sync-listings.yaml`](.github/workflows/sync-listings.yaml) is the legacy Sheets sync. It was disabled in GitHub on 2026-12-14, but the file retains its schedule, manual trigger and `main` job condition. Re-enabling it can overwrite CMS edits. Its old feed processing removed `contactEmail`, `contactPhone`, `ownerEmail` and `ownerPhone` and merged `listing-editorial.json`; CMS writes directly and does not apply that filter or merge.
+- See [CMS_GUIDE.md](CMS_GUIDE.md) for editor instructions, validation and cutover details. Preserve listing IDs and the existing JSON contract; public data must be reviewed before saving.
 
 ## Publishing and local checks
 
-- GitHub Pages uses Jekyll branch publishing; [`_config.yml`](_config.yml) explicitly excludes the root AI agent/memory files and repository-only folders from the generated site. The safeguard commit's Pages deployment succeeded, but the exclusion should still be rechecked after these files are introduced.
+- GitHub Pages was confirmed to publish from `main` / `(root)`; its deployment after the migration succeeded. [`_config.yml`](_config.yml) excludes root AI agent/memory files and repository-only folders from the generated site; verify exclusions in the build artifact when changing them.
 - Serve the root with `python -m http.server 8000` and inspect listing rendering, filters, shortlist storage, PDF export, images, and disclaimers.
 - Confirm Pages build status after memory commits and inspect the live website for regressions and unwanted document exposure.
 
