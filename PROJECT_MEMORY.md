@@ -18,11 +18,11 @@ A public, static property-listings website for Cyprus plots, designed to display
 
 - Pages CMS uses [`.pages.yml`](.pages.yml) to edit the top-level array in `listings.json` and manage `listing_images/`. A save commits to the selected GitHub branch; on `main`, GitHub Pages builds and publishes the change. The user confirmed a CMS edit reached the live site.
 - [`.github/workflows/sync-listings.yaml`](.github/workflows/sync-listings.yaml) is the legacy Sheets sync. It was disabled in GitHub on 2026-12-14, but the file retains its schedule, manual trigger and `main` job condition. Re-enabling it can overwrite CMS edits. Its old feed processing removed `contactEmail`, `contactPhone`, `ownerEmail` and `ownerPhone` and merged `listing-editorial.json`; CMS writes directly and does not apply that filter or merge.
-- See [CMS_GUIDE.md](CMS_GUIDE.md) for editor instructions, validation and cutover details. Preserve listing IDs and the existing JSON contract; public data must be reviewed before saving.
+- See [docs/CMS_GUIDE.md](docs/CMS_GUIDE.md) for editor instructions and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the current and former data flows. Preserve listing IDs and the existing JSON contract; public data must be reviewed before saving.
 
 ## Publishing and local checks
 
-- GitHub Pages was confirmed to publish from `main` / `(root)`; its deployment after the migration succeeded. [`_config.yml`](_config.yml) excludes root AI agent/memory files and repository-only folders from the generated site; verify exclusions in the build artifact when changing them.
+- GitHub Pages was confirmed to publish from `main` / `(root)`; its deployment after the migration succeeded. [`_config.yml`](_config.yml) excludes root AI agent/memory files and repository-only folders, including `docs/`, from the generated site; verify exclusions in the build artifact when changing them.
 - Serve the root with `python -m http.server 8000` and inspect listing rendering, filters, shortlist storage, PDF export, images, and disclaimers.
 - Confirm Pages build status after memory commits and inspect the live website for regressions and unwanted document exposure.
 

@@ -1,5 +1,7 @@
 # Editing listings with Pages CMS
 
+For diagrams of the current and previous workflows, see [Listing and deployment architecture](ARCHITECTURE.md).
+
 Pages CMS edits `listings.json` in GitHub. The website reads that file in the browser. On 14 December 2026 the site's GitHub Pages source was `main` / `(root)`; a CMS save on `main` starts a Pages deployment and can become public when it completes.
 
 ## Edit a listing

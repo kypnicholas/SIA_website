@@ -3,6 +3,7 @@
 exclude:
   - AGENTS.md
   - PROJECT_MEMORY.md
+  - docs/
   - CLAUDE.md
   - .github/
   - .vscode/
