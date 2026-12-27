@@ -2,6 +2,16 @@
 
 The website shows property listings. This guide explains where their data is edited, how it gets to the website and what changed when the project moved to Pages CMS. It describes the settings verified on 14 December 2026; check GitHub settings if they change later.
 
+## At a glance
+
+Pages CMS saves approved listing data and images to the selected GitHub branch.
+GitHub Pages publishes `main`, and the visitor's browser loads the static site
+and `listings.json`. Visitors use the website without connecting to Pages CMS.
+
+The [current workflow diagram](#current-workflow-pages-cms) shows the full
+publishing path. The [listing editing decision](decisions/0001-listing-editing.md)
+explains the move from Google Sheets and its tradeoffs.
+
 ## The pieces
 
 | Piece | Purpose |
