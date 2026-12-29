@@ -12,8 +12,10 @@ site from the repository. See the [live website](https://kypnicholas.github.io/S
 
 | I want to… | Read |
 | --- | --- |
-| Understand how the site and publishing fit together | [Architecture and diagrams](docs/ARCHITECTURE.md) |
+| Understand what happens after a save | [Current publishing diagram](docs/ARCHITECTURE.md#current-workflow-pages-cms) |
 | Add or update a listing | [Pages CMS editing guide](docs/CMS_GUIDE.md) |
+| Find a saved edit that is missing online | [Save succeeded, site unchanged](docs/CMS_GUIDE.md#save-succeeded-site-unchanged) |
+| Preview a code change or run tests | [Developer checks](#preview-locally) |
 | Understand the move to Pages CMS | [Listing editing decision](docs/decisions/0001-listing-editing.md) |
 | Find all project guides | [Documentation index](docs/README.md) |
 
@@ -27,13 +29,21 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). If you use VS Code's
 Live Server, open the repository folder and serve `index.html`. This previews
-the files in your local checkout; it does not connect the preview to the CMS
-editor.
+the files in your checkout. Search for a reference from [listings.json](listings.json),
+open the matching listing, then clear the search. Expect the full list to
+return. Local changes stay on your machine.
 
-To run the listing regression test, install the development dependencies with
-`npm install`, then run `npm test`. This test uses Node.js; the static site
-itself does not need a Node build step. Check layout, images, and actual PDF
-rendering in a browser as well.
+The static site needs no Node build. For the [listing regression test](tests/listings.test.mjs),
+use Node.js and npm from the repository root.
+
+```sh
+npm install --no-package-lock
+npm test
+```
+
+Expect the listing test to pass. It uses a simulated browser environment and
+mocks PDF generation. Check layout, images, shortlist persistence and an
+actual PDF download in a browser. Keep local dependencies out of commits.
 
 ## Main files
 
@@ -48,10 +58,19 @@ rendering in a browser as well.
 
 ## Publishing and public content
 
-The repository is public. Pages CMS saves directly to the chosen GitHub branch;
-a save to `main` can be published by GitHub Pages. Only add approved public
-information and images. See the [editing guide](docs/CMS_GUIDE.md) for the
-publishing steps and the safeguards around the previous Google Sheets sync.
+**Every branch of this repository is public.** Review text and images before
+saving in Pages CMS. A save commits to the selected branch. A change on
+`main` can reach the website through GitHub Pages. Follow the
+[editor checks](docs/CMS_GUIDE.md#edit-a-listing) before and after a save.
+
+The [Jekyll configuration](_config.yml) excludes the root `README.md`,
+`docs/`, `AGENTS.md` and `PROJECT_MEMORY.md` from the website build.
+These files remain public on GitHub.
+
+After changing exclusions, check the **pages build and deployment** run for
+the published commit. In the build log, confirm the upload includes
+`index.html` and `listings.json` and omits the excluded paths. A local HTTP
+server serves checkout files directly and cannot verify Jekyll exclusions.
 
 [PROJECT_MEMORY.md](PROJECT_MEMORY.md) gives project context for coding agents.
 [AGENTS.md](AGENTS.md) contains repository-specific agent instructions.
