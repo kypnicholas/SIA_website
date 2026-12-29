@@ -63,12 +63,14 @@ saving in Pages CMS. A save commits to the selected branch. A change on
 `main` can reach the website through GitHub Pages. Follow the
 [editor checks](docs/CMS_GUIDE.md#edit-a-listing) before and after a save.
 
-The [Jekyll configuration](_config.yml) lists `docs/`, `AGENTS.md` and
-`PROJECT_MEMORY.md` as exclusions. The root `README.md` is outside that list.
-The [Pages build for 083a7eb](https://github.com/kypnicholas/SIA_website/actions/runs/52094815170/job/161081822715)
-included this README in the upload and logged the exclusions above.
-Check the build output for the revision being published. A local HTTP server
-serves checkout files directly and cannot verify Jekyll exclusions.
+The [Jekyll configuration](_config.yml) excludes the root `README.md`,
+`docs/`, `AGENTS.md` and `PROJECT_MEMORY.md` from the website build.
+These files remain public on GitHub.
+
+After changing exclusions, check the **pages build and deployment** run for
+the published commit. In the build log, confirm the upload includes
+`index.html` and `listings.json` and omits the excluded paths. A local HTTP
+server serves checkout files directly and cannot verify Jekyll exclusions.
 
 [PROJECT_MEMORY.md](PROJECT_MEMORY.md) gives project context for coding agents.
 [AGENTS.md](AGENTS.md) contains repository-specific agent instructions.
